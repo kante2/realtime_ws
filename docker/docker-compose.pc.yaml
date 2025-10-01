@@ -1,0 +1,49 @@
+version: "3.8"
+
+services:
+  realtime-data-pc:
+    build:
+      context: .                 # 현재 폴더에 Dockerfile 있음
+      dockerfile: Dockerfile
+    image: realtime-data:20.04-cuda11.
+    container_name: realtime-data-pc
+
+    # 첫 번째 예시처럼: 호스트 네트워크(+ ROS 쓸 때 편함)
+    network_mode: host
+
+    # GPU 전달 (첫 번째 예시와 동일 흐름)
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - TZ=Asia/Seoul
+
+    volumes:
+      # X11 포워딩
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # 워크스페이스 마운트 (호스트 → 컨테이너 /work)
+      - ${HOME}/realtime_ws:/work/realtime_ws:rw 
+      # VS Code 서버/홈 보장 (없으면 권한 에러 나던 부분 해결)
+      - ${DEVHOME_DIR:-/home/kante/.devcontainer_home}:/home/${USER_NAME:-kante}:rw
+      # (선택) 유저/그룹 이름 표시 정상화
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      # 타임존 동기화
+      - /etc/localtime:/etc/localtime:ro
+
+    # 일부 OpenGL 드라이버 호환용
+    devices:
+      - /dev/dri:/dev/dri
+
+    # 컨테이너를 계속 살아있게 (첫 번째 예시와 동일한 효과)
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    command: >
+      bash -lc "echo '🔧 Python:' $(python --version);
+                echo '🔧 Numpy:'  $(python -c 'import numpy; print(numpy.__version__)');
+                echo '🔧 Scipy:'  $(python -c 'import scipy; print(scipy.__version__)');
+                nvidia-smi || true;
+                tail -f /dev/null"

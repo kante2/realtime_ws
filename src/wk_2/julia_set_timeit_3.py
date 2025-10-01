@@ -1,5 +1,24 @@
 import time
 
+from functools import wraps
+
+'''
+python3 -m timeit -n 5 -r 7 \
+  -s "import sys; sys.path.append('/root/realtime_ws/wk_2'); import julia_set_timeit as m" \
+  "m.build_julia_set(1000, 300, -1.5, 1.5, -1.5, 1.5, -0.8, 0.156)"
+
+
+  root@kante-ASUS-TUF-Gaming-A14-FA401UU-FA401UU:/work# python3 /work/realtime_ws/src/wk_2/julia_set_timeit_3.py
+
+    build_julia_set (build + compute) took 2.200007 seconds
+
+    출력방식이 다르기에 프로파일링방식을 섞어서 쓰면 안된다 **
+    백그라운드에서 돌고있는게 있기에 다를 수 있다.
+    REALTIMEOS에서 다른 올라가있는걸 끄고하는게 맞다.
+
+
+'''
+
 def calculate_julia_set(maxiter, zs, cs):
     output = [0] * len(zs)      # 결과(픽셀별 반복횟수 n) 저장용 메모리 '미리' 확보
     for i in range(len(zs)):    # 각 픽셀에 해당하는 초기값 z0 = zs[i]
@@ -39,17 +58,8 @@ def build_julia_set(desired_width, max_iterations, x1,x2,y1,y2,c_real,c_imag):
             cs.append(complex(c_real, c_imag))
 
     # 3) 각 픽셀의 탈출시간 n 계산 → 색으로 쓰기
-    start_time = time.time()
     output = calculate_julia_set(max_iterations, zs, cs)
-    end_time = time.time()
-    secs = end_time - start_time
-    # print(calculate_julia_set.__name__ + "took" + secs +"seconds")
-    print(f"calculate_julia_set (build + compute) took {end_time - start_time:.6f} seconds")
-    '''
-    root@kante-ASUS-TUF-Gaming-A14-FA401UU-FA401UU:~/realtime_ws/wk_2# python3 calculate_julia_set.py 
-    calculate_julia_set (build + compute) took 2.025551 seconds
-    build_julia_set (build + compute) took 2.216648 seconds
-    '''
+
     return output
 
 
@@ -69,9 +79,3 @@ if __name__ == '__main__':
     secs = end_time - start_time
     # print(calculate_julia_set.__name__ + "took" + secs +"seconds")
     print(f"build_julia_set (build + compute) took {end_time - start_time:.6f} seconds")
-
-
-'''
-root@kante-ASUS-TUF-Gaming-A14-FA401UU-FA401UU:~/realtime_ws/wk_2# python3 calculate_julia_set.py 
-build_julia_set (build + compute) took 2.103360 seconds
-'''
