@@ -1,8 +1,10 @@
 # julia_cython.py
 # 좌표 생성 + Cython 함수 호출 래퍼
 
-from cythonfn import calculate_julia_set  # ← 컴파일된 모듈에서 import
+# from cythonfn import calculate_julia_set  # ← 컴파일된 모듈에서 import
+import cythonfn
 import time
+import numpy as np
 
 # area of complex space to investigate
 x1, x2, y1, y2 = -1.8, 1.8, -1.8, 1.8
@@ -32,7 +34,7 @@ def build_julia_set(desired_width: int, max_iterations: int):
     zs = np.asarray(zs)
     cs = np.asarray(cs)
 
-    return calculate_julia_set(max_iterations, zs, cs)
+    return cythonfn.calculate_julia_set(max_iterations, zs, cs)
 
 if __name__ == "__main__":
     # 간단 실행
@@ -40,4 +42,10 @@ if __name__ == "__main__":
     out = build_julia_set(desired_width=2000, max_iterations=500)
     dt = time.time() - t0
     print(f"elapsed={dt:.3f}s, points={len(out)}, first5={out[:5]}")
-    # elapsed=0.997s, points=4000000, first5=[0, 0, 0, 0, 0]
+    
+'''
+kante@kante-ASUS-TUF-Gaming-A14-FA401UU-FA401UU:~/realtime_ws/src/wk5_4$ python3 julia_cython.py 
+elapsed=0.998s, points=4000000, first5=<MemoryView of 'ndarray' object>
+
+
+'''
